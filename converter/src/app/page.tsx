@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Ruler,
   Scale,
@@ -10,6 +10,8 @@ import {
   Square,
   ArrowLeftRight,
   Info,
+  Sun,
+  Moon,
 } from "lucide-react";
 import {
   Select,
@@ -107,6 +109,21 @@ export default function Home() {
   const [categoryId, setCategoryId] = useState(categories[0].id);
   const [inputValue, setInputValue] = useState("1");
 
+  // Тема сайта: тёмная или светлая. Выбор запоминается в браузере
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+
+  // При открытии восстанавливаем сохранённую тему
+  useEffect(() => {
+    const saved = window.localStorage.getItem("theme");
+    if (saved === "light" || saved === "dark") setTheme(saved);
+  }, []);
+
+  // Применяем тему к странице и запоминаем выбор
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    window.localStorage.setItem("theme", theme);
+  }, [theme]);
+
   // Текущая категория
   const category: Category = useMemo(
     () => categories.find((c) => c.id === categoryId) ?? categories[0],
@@ -173,14 +190,24 @@ export default function Home() {
 
       {/* Заголовок */}
       <header className="relative z-10 px-4 sm:px-6 pt-10 sm:pt-14 pb-6">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-card/50 backdrop-blur-sm text-xs text-muted-foreground mb-4">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            Школьный проект
-          </div>
+        <div className="relative max-w-5xl mx-auto text-center">
+          {/* Переключатель темы: в тёмной теме предлагает светлую и наоборот */}
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label={
+              theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"
+            }
+            title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
+            className="absolute right-0 top-0 h-10 w-10 rounded-full border-border bg-card/50 text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-5 w-5" />
+            ) : (
+              <Moon className="h-5 w-5" />
+            )}
+          </Button>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mb-3">
             Конвертер единиц
           </h1>
@@ -443,8 +470,7 @@ export default function Home() {
       <footer className="relative z-10 mt-auto border-t border-border/50 px-4 sm:px-6 py-6">
         <div className="max-w-5xl mx-auto text-center text-sm text-muted-foreground">
           <p>
-            Конвертер единиц измерения · Школьный проект ·{" "}
-            {new Date().getFullYear()}
+            Конвертер единиц измерения · {new Date().getFullYear()}
           </p>
         </div>
       </footer>
